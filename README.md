@@ -33,7 +33,7 @@ where id = (select id from auth.users where email = 'YOUR_EMAIL_HERE');
 You will then see "Approve members" and can approve others. To make a set coordinator, approve them first, then run the same update with `role = 'coordinator'` for their email. Use `role = 'executive'` for the executives who write reports and record dues and expenses.
 
 ## Put it online
-1. Upload this folder to a new GitHub repository (the `.gitignore` keeps `node_modules` out).
+1. Push the project files to your GitHub repository; Git ignores dependencies, build output, and local environment files.
 2. In vercel.com (free), choose "Add New Project", import the repository.
 3. Under Environment Variables add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` with the values from your local `.env` file.
 4. Deploy, then put the Vercel address into Supabase Site URL (see above).
