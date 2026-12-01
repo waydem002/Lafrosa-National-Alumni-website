@@ -34,6 +34,12 @@ export default function Moderation({ me }) {
     if (error) { setError(error.message); return }
     await resolve(r)
   }
+  async function removeListing(r) {
+    if (!window.confirm('Remove this listing from the marketplace?')) return
+    const { error } = await supabase.from('listings').update({ status: 'removed' }).eq('id', r.message_id)
+    if (error) { setError(error.message); return }
+    await resolve(r)
+  }
   async function setStatus(id, decision, text) {
     if (!window.confirm(text)) return
     const { error } = await supabase.rpc('review_member', { target: id, decision })
@@ -50,7 +56,7 @@ export default function Moderation({ me }) {
       {rows && rows.length === 0 && <p>No reports waiting.</p>}
       {rows && rows.map(r => (
         <div className="card" key={r.id} style={{ marginTop: 16 }}>
-          <p style={{ margin: 0 }}><b>{WHY[r.reason]}</b> · {r.kind === 'dm' ? 'Private message' : r.room === 'general' ? 'General room' : 'Set room'} · {when(r.created_at)} {r.status === 'resolved' && <span className="pill ok">Resolved</span>}</p>
+          <p style={{ margin: 0 }}><b>{WHY[r.reason]}</b> · {r.kind === 'dm' ? 'Private message' : r.kind === 'listing' ? 'Marketplace listing' : r.room === 'general' ? 'General room' : 'Set room'} · {when(r.created_at)} {r.status === 'resolved' && <span className="pill ok">Resolved</span>}</p>
           <p className="muted">Reported by {r.reporter_name}. Message from <b>{r.reported_name}</b>:</p>
           <div className="quote">{r.body_snapshot}</div>
           {r.details && <p className="muted">Reporter’s note: {r.details}</p>}
@@ -58,6 +64,7 @@ export default function Moderation({ me }) {
             <div className="actions" style={{ marginTop: 12, flexWrap: 'wrap' }}>
               <button className="btn small" onClick={() => resolve(r)}>Mark resolved</button>
               {r.kind === 'room' && ['admin', 'coordinator'].includes(me.role) && <button className="btn ghost small" onClick={() => deleteMessage(r)}>Delete message</button>}
+              {r.kind === 'listing' && canSuspend && <button className="btn ghost small" onClick={() => removeListing(r)}>Remove listing</button>}
               {canSuspend && <button className="btn ghost small" onClick={() => setStatus(r.reported_user_id, 'rejected', 'Suspend ' + r.reported_name + '? They will lose access until restored.')}>Suspend member</button>}
             </div>
           )}

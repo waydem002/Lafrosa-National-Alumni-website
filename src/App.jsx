@@ -5,6 +5,7 @@ import Review from './Review.jsx'
 import PhotoUpload from './PhotoUpload.jsx'
 import ChatPage from './ChatPage.jsx'
 import Books from './Books.jsx'
+import Marketplace from './Marketplace.jsx'
 import Landing from './Landing.jsx'
 import MemberHome from './MemberHome.jsx'
 import Avatar from './Avatar.jsx'
@@ -99,7 +100,7 @@ export default function App() {
         {me && (
           <>
             <nav className="tabs" aria-label="Sections">
-              {[['home', 'Home'], ['chat', 'Chat rooms' + (unreadFrom ? ' •' : '')], ['news', 'News'], ['activities', 'Activities'], ['gallery', 'Gallery'], ...(hasExecs ? [['executives', 'Executives']] : []), ...(hasSchool ? [['school', 'Our school']] : []), ['books', 'Open books']].map(([k, l]) => (
+              {[['home', 'Home'], ['chat', 'Chat rooms' + (unreadFrom ? ' •' : '')], ['news', 'News'], ['activities', 'Activities'], ['gallery', 'Gallery'], ['market', 'Marketplace'], ...(hasExecs ? [['executives', 'Executives']] : []), ...(hasSchool ? [['school', 'Our school']] : []), ['books', 'Open books']].map(([k, l]) => (
                 <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>
               ))}
               {['admin', 'executive', 'coordinator'].includes(me.role) && <span className="tabsep" aria-hidden="true" />}
@@ -117,6 +118,7 @@ export default function App() {
             {tab === 'news' && <NewsPage />}
             {tab === 'activities' && <ActivitiesPage />}
             {tab === 'gallery' && <GalleryPage />}
+            {tab === 'market' && <Marketplace me={me} blocks={blocks} onReport={setReportTarget} onMessage={person => { setView({ kind: 'dm', person }); setTab('chat') }} />}
             {tab === 'books' && <Books profile={me} />}
             {tab === 'site' && <SiteAdmin profile={me} />}
             {tab === 'review' && <Review />}
