@@ -1,8 +1,8 @@
 import { Executives, Gallery, NewsBoard, EventsList, useEvents, useGallery, useSiteContent } from './SiteParts.jsx'
 
-export function LeadershipPage() {
+export function ExecutivesPage() {
   const { execs } = useSiteContent(1)
-  return <section><h1>Leadership</h1><p className="muted">The officers who run the association on our behalf.</p><Executives execs={execs} /></section>
+  return <section><h1>Executives</h1><p className="muted">The officers who run the association on our behalf.</p><Executives execs={execs} /></section>
 }
 export function NewsPage() {
   const { news } = useSiteContent(60)

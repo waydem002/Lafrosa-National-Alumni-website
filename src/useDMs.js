@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabase'
+import { openChannel } from './live'
 
 export function useDMs(profile, activeId, blockedIds) {
   const me = profile?.id
@@ -12,15 +13,15 @@ export function useDMs(profile, activeId, blockedIds) {
     if (!me) { setAll([]); return }
     try { setReads(JSON.parse(localStorage.getItem(key) || '{}')) } catch { setReads({}) }
     let alive = true
-    supabase.from('direct_messages').select('*').order('created_at', { ascending: false }).limit(500)
+    const load = () => supabase.from('direct_messages').select('*').order('created_at', { ascending: false }).limit(500)
       .then(({ data }) => { if (alive && data) setAll(data.reverse()) })
-    const ch = supabase.channel('dm-' + me, { config: { private: true } })
+    load()
+    const stop = openChannel('dm-' + me, {}, ch => ch
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'direct_messages', filter: 'recipient_id=eq.' + me },
         p => setAll(m => (m.some(x => x.id === p.new.id) ? m : [...m, p.new])))
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'direct_messages' },
-        p => setAll(m => m.filter(x => x.id !== p.old.id)))
-      .subscribe()
-    return () => { alive = false; supabase.removeChannel(ch) }
+        p => setAll(m => m.filter(x => x.id !== p.old.id))), load)
+    return () => { alive = false; stop() }
   }, [me])
 
   // opening a chat marks everything from that person as read

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import Avatar from './Avatar.jsx'
+import { openChannel } from './live'
 import Composer from './Composer.jsx'
 
 export default function Chat({ room, title, subtitle, badge, profile, onPerson, onlineIds, onReport, blockedIds }) {
@@ -13,19 +14,19 @@ export default function Chat({ room, title, subtitle, badge, profile, onPerson, 
   useEffect(() => {
     let alive = true
     setMsgs([]); setError('')
-    supabase.from('messages').select('*').eq('room', room)
+    const load = () => supabase.from('messages').select('*').eq('room', room)
       .order('created_at', { ascending: false }).limit(100)
       .then(({ data, error }) => {
         if (!alive) return
         if (error) setError(error.message); else setMsgs(data.reverse())
       })
-    const channel = supabase.channel('room-' + room, { config: { private: true } })
+    load()
+    const stop = openChannel('room-' + room, {}, ch => ch
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: 'room=eq.' + room },
         p => setMsgs(m => (m.some(x => x.id === p.new.id) ? m : [...m, p.new])))
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' },
-        p => setMsgs(m => m.filter(x => x.id !== p.old.id)))
-      .subscribe()
-    return () => { alive = false; supabase.removeChannel(channel) }
+        p => setMsgs(m => m.filter(x => x.id !== p.old.id))), load)
+    return () => { alive = false; stop() }
   }, [room])
 
   useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight }, [msgs])

@@ -9,7 +9,7 @@ export default function Landing({ onSignIn, onJoin }) {
       <header className="lp-top">
         <div className="wrap lp-bar">
           <a className="brand" href="#top"><img src="/logo.png" alt="" width="40" height="40" />Lafrosa National</a>
-          <nav aria-label="Main"><a href="#about">About</a><a href="#news">News</a><a href="#activities">Activities</a><a href="#gallery">Gallery</a>{execs?.length > 0 && <a href="#leadership">Leadership</a>}</nav>
+          <nav aria-label="Main"><a href="#about">About</a><a href="#news">News</a><a href="#activities">Activities</a><a href="#gallery">Gallery</a>{execs?.length > 0 && <a href="#executives">Executives</a>}</nav>
           <button className="btn ghost small" onClick={onSignIn}>Sign in</button>
           <button className="btn small" onClick={onJoin}>Join</button>
         </div>
@@ -42,7 +42,7 @@ export default function Landing({ onSignIn, onJoin }) {
       <section id="news" className="lp-sec lp-alt"><div className="wrap"><h2>From the association and the school</h2><NewsBoard news={news} /></div></section>
       <section id="activities" className="lp-sec"><div className="wrap"><h2>What the national body is doing</h2><EventsList events={events} /></div></section>
       <section id="gallery" className="lp-sec lp-alt"><div className="wrap"><h2>Moments from our gatherings</h2><Gallery photos={photos} /></div></section>
-      {execs?.length > 0 && <section id="leadership" className="lp-sec"><div className="wrap"><h2>National executives</h2><Executives execs={execs} /></div></section>}
+      {execs?.length > 0 && <section id="executives" className="lp-sec"><div className="wrap"><h2>National executives</h2><Executives execs={execs} /></div></section>}
 
       <section className="lp-join"><div className="wrap">
         <h2>Are you a Lafrosa member?</h2>
