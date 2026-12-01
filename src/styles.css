@@ -229,3 +229,11 @@ main.wrap{max-width:1100px}
 .mk-body{padding:16px;display:flex;flex-direction:column;gap:4px;flex:1}.mk-body h3{margin:4px 0 0;font-size:1.15rem}.mk-body p{margin:0}
 .mk-body .tag{align-self:flex-start;margin:0}.mk-price{font-weight:600;color:var(--green)}
 .mk-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:12px}
+
+.mk-open{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer}
+.cardlink{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}.cardlink:hover{text-decoration:underline}
+.mk-more{align-self:flex-start;font-size:.9rem}
+.modal .card.detail{max-width:760px;padding:0;overflow-y:auto}
+.dt-img{display:block;width:100%;max-height:440px;object-fit:contain;background:var(--tint)}
+.dt-body{padding:22px;display:flex;flex-direction:column;gap:6px}.detail h2{margin:6px 0 4px;font-size:1.7rem}.dt-body p{margin:0}
+.mk-price.big{font-size:1.3rem}

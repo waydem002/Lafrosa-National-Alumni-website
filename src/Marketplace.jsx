@@ -14,6 +14,7 @@ export default function Marketplace({ me, blocks, onMessage, onReport }) {
   const [mine, setMine] = useState(false)
   const [editing, setEditing] = useState(null) // null | {} (new) | listing
   const [busy, setBusy] = useState(false)
+  const [detail, setDetail] = useState(null)
   const [error, setError] = useState('')
 
   async function load() {
@@ -104,15 +105,18 @@ export default function Marketplace({ me, blocks, onMessage, onReport }) {
           const live = l.status === 'active' && new Date(l.expires_at) > Date.now()
           return (
             <article className="card mk-card" key={l.id}>
-              {l.image_path ? <SignedImg bucket="listings" path={l.image_path} alt={l.title} className="mk-img" /> : <div className="mk-img none">{l.category}</div>}
+              <button className="mk-open" onClick={() => setDetail(l)} aria-label={'Open ' + l.title}>
+                {l.image_path ? <SignedImg bucket="listings" path={l.image_path} alt="" className="mk-img" /> : <div className="mk-img none">{l.category}</div>}
+              </button>
               <div className="mk-body">
                 <span className="tag">{l.category}</span>
                 {own && <span className={'pill ' + (l.status === 'sold' ? '' : live ? 'ok' : 'mid')}>{l.status === 'sold' ? 'Sold' : live ? `${daysLeft(l.expires_at)} days left` : 'Expired'}</span>}
-                <h3>{l.title}</h3>
+                <h3><button className="cardlink" onClick={() => setDetail(l)}>{l.title}</button></h3>
                 {l.price && <p className="mk-price">{l.price}</p>}
                 {l.description && <p className="muted small-text prewrap">{l.description.length > 160 ? l.description.slice(0, 160).trimEnd() + '…' : l.description}</p>}
                 <p className="muted small-text">{l.seller_name} · Set {l.seller_set} · {posted(l.created_at)}</p>
                 {l.contact && <p className="small-text"><b>Contact:</b> {l.contact}</p>}
+                <button className="link mk-more" onClick={() => setDetail(l)}>View details</button>
                 <div className="mk-actions">
                   {own ? (
                     <>
@@ -133,6 +137,53 @@ export default function Marketplace({ me, blocks, onMessage, onReport }) {
           )
         })}
       </div>
+      {detail && (
+        <Detail l={detail} me={me} onClose={() => setDetail(null)}
+          onEdit={l => { setDetail(null); setEditing(l); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
+          onSold={l => { setDetail(null); markSold(l) }} onRenew={l => { setDetail(null); renew(l) }} onRemove={l => { setDetail(null); remove(l) }}
+          onMessage={p => { setDetail(null); onMessage(p) }} onReport={r => { setDetail(null); onReport(r) }} />
+      )}
     </section>
+  )
+}
+
+function Detail({ l, me, onClose, onEdit, onSold, onRenew, onRemove, onMessage, onReport }) {
+  useEffect(() => {
+    const k = e => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [onClose])
+  const own = l.seller_id === me.id
+  const live = l.status === 'active' && new Date(l.expires_at) > Date.now()
+  return (
+    <div className="modal" onClick={onClose}>
+      <div className="card detail" role="dialog" aria-modal="true" aria-label={l.title} onClick={e => e.stopPropagation()}>
+        {l.image_path && <SignedImg bucket="listings" path={l.image_path} alt={l.title} className="dt-img" />}
+        <div className="dt-body">
+          <div><span className="tag">{l.category}</span> {own && <span className={'pill ' + (l.status === 'sold' ? '' : live ? 'ok' : 'mid')}>{l.status === 'sold' ? 'Sold' : live ? `${daysLeft(l.expires_at)} days left` : 'Expired'}</span>}</div>
+          <h2>{l.title}</h2>
+          {l.price && <p className="mk-price big">{l.price}</p>}
+          {l.description ? <p className="prewrap">{l.description}</p> : <p className="muted">No further details were given.</p>}
+          <p className="muted small-text"><b>{l.seller_name}</b> · Set {l.seller_set} · Posted {new Date(l.created_at).toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          {l.contact && <p><b>Contact:</b> {l.contact}</p>}
+          <div className="mk-actions">
+            {own ? (
+              <>
+                <button className="btn small" onClick={() => onEdit(l)}>Edit</button>
+                {l.status === 'active' && <button className="btn ghost small" onClick={() => onSold(l)}>Mark as sold</button>}
+                {l.status === 'active' && <button className="btn ghost small" onClick={() => onRenew(l)}>Renew 30 days</button>}
+                <button className="link" onClick={() => onRemove(l)}>Remove</button>
+              </>
+            ) : (
+              <>
+                <button className="btn small" onClick={() => onMessage({ id: l.seller_id, name: l.seller_name, avatar: null })}>Message seller</button>
+                <button className="link" onClick={() => onReport({ kind: 'listing', id: l.id, userId: l.seller_id, name: l.seller_name, preview: l.title })}>Report</button>
+              </>
+            )}
+            <button className="btn ghost small" onClick={onClose} autoFocus>Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }
