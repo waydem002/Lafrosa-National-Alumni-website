@@ -8,7 +8,7 @@ import Books from './Books.jsx'
 import Landing from './Landing.jsx'
 import MemberHome from './MemberHome.jsx'
 import Avatar from './Avatar.jsx'
-import { ExecutivesPage, NewsPage, ActivitiesPage, GalleryPage } from './Pages.jsx'
+import { ExecutivesPage, NewsPage, ActivitiesPage, GalleryPage, SchoolPage } from './Pages.jsx'
 import ReportDialog from './ReportDialog.jsx'
 import Moderation from './Moderation.jsx'
 import { useBlocks } from './useBlocks'
@@ -29,6 +29,7 @@ export default function App() {
   const [authMode, setAuthMode] = useState('signin')
   const [reportTarget, setReportTarget] = useState(null)
   const [hasExecs, setHasExecs] = useState(false)
+  const [hasSchool, setHasSchool] = useState(false)
 
   const me = profile?.status === 'approved' ? profile : null
   const online = usePresence(me)
@@ -39,6 +40,10 @@ export default function App() {
   useEffect(() => {
     if (!me) return
     supabase.from('executives').select('id', { count: 'exact', head: true }).then(({ count }) => setHasExecs((count || 0) > 0))
+    Promise.all([
+      supabase.from('school_people').select('id', { count: 'exact', head: true }),
+      supabase.from('site_settings').select('value').eq('key', 'school_about').maybeSingle(),
+    ]).then(([a, b]) => setHasSchool((a.count || 0) > 0 || !!b.data?.value))
   }, [me?.id])
 
   useEffect(() => {
@@ -94,7 +99,7 @@ export default function App() {
         {me && (
           <>
             <nav className="tabs" aria-label="Sections">
-              {[['home', 'Home'], ['chat', 'Chat rooms' + (unreadFrom ? ' •' : '')], ['news', 'News'], ['activities', 'Activities'], ['gallery', 'Gallery'], ...(hasExecs ? [['executives', 'Executives']] : []), ['books', 'Open books']].map(([k, l]) => (
+              {[['home', 'Home'], ['chat', 'Chat rooms' + (unreadFrom ? ' •' : '')], ['news', 'News'], ['activities', 'Activities'], ['gallery', 'Gallery'], ...(hasExecs ? [['executives', 'Executives']] : []), ...(hasSchool ? [['school', 'Our school']] : []), ['books', 'Open books']].map(([k, l]) => (
                 <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>
               ))}
               {['admin', 'executive', 'coordinator'].includes(me.role) && <span className="tabsep" aria-hidden="true" />}
@@ -108,6 +113,7 @@ export default function App() {
             )}
             {tab === 'chat' && <ChatPage me={me} online={online} onlineIds={onlineIds} dm={dm} view={view} setView={setView} blocks={blocks} onReport={setReportTarget} />}
             {tab === 'executives' && <ExecutivesPage />}
+            {tab === 'school' && <SchoolPage />}
             {tab === 'news' && <NewsPage />}
             {tab === 'activities' && <ActivitiesPage />}
             {tab === 'gallery' && <GalleryPage />}

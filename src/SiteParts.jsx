@@ -33,7 +33,7 @@ export function useSiteContent(newsLimit = 6) {
   const [news, setNews] = useState(null)
   const [execs, setExecs] = useState(null)
   useEffect(() => {
-    supabase.from('news').select('id,title,body,category,published_at').order('published_at', { ascending: false }).limit(newsLimit).then(({ data }) => setNews(data || []))
+    supabase.from('news').select('id,title,body,category,image_path,published_at').order('published_at', { ascending: false }).limit(newsLimit).then(({ data }) => setNews(data || []))
     supabase.from('executives').select('*').order('sort_order').order('id').then(({ data }) => setExecs(data || []))
   }, [newsLimit])
   return { news, execs }
@@ -64,6 +64,7 @@ export function NewsBoard({ news, compact }) {
             const long = n.body.length > 180, isOpen = open[n.id]
             return (
               <article className="card" key={n.id}>
+                {n.image_path && <img className="newsimg" src={photoUrl(n.image_path)} alt="" loading="lazy" />}
                 <span className="tag">{n.category}</span>
                 <h3>{n.title}</h3>
                 <p className="muted small-text">{longDate(n.published_at)}</p>
@@ -170,5 +171,45 @@ export function Executives({ execs }) {
         </div>
       ))}
     </div>
+  )
+}
+
+const SCHOOL_ORDER = ['Past principals', 'Teachers & staff', 'Notable alumni', 'Other']
+export function useSchool() {
+  const [about, setAbout] = useState(null)
+  const [people, setPeople] = useState(null)
+  useEffect(() => {
+    supabase.from('site_settings').select('value').eq('key', 'school_about').maybeSingle().then(({ data }) => setAbout(data?.value || ''))
+    supabase.from('school_people').select('*').order('sort_order').order('id').then(({ data }) => setPeople(data || []))
+  }, [])
+  return { about, people }
+}
+export function SchoolBoard({ about, people }) {
+  if (about === null || people === null) return <p className="muted">Loading…</p>
+  if (!about && !people.length) return <p className="muted">The school’s story and its past principals will be added here soon.</p>
+  return (
+    <>
+      {about && <p className="prewrap lp-lead">{about}</p>}
+      {SCHOOL_ORDER.map(cat => {
+        const list = people.filter(p => p.category === cat)
+        if (!list.length) return null
+        return (
+          <div key={cat} className="schoolcat">
+            <h3>{cat}</h3>
+            <div className="schoolgrid">
+              {list.map(p => (
+                <div className="schoolcard" key={p.id}>
+                  {p.photo_path ? <img src={photoUrl(p.photo_path)} alt={p.full_name} loading="lazy" /> : <div className="lp-ph">{initials(p.full_name)}</div>}
+                  <b>{p.full_name}</b>
+                  {p.role_title && <span>{p.role_title}</span>}
+                  {p.period && <span className="muted">{p.period}</span>}
+                  {p.bio && <p className="muted small-text prewrap">{p.bio}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      })}
+    </>
   )
 }

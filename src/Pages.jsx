@@ -1,4 +1,4 @@
-import { Executives, Gallery, NewsBoard, EventsList, useEvents, useGallery, useSiteContent } from './SiteParts.jsx'
+import { Executives, Gallery, NewsBoard, EventsList, SchoolBoard, useEvents, useGallery, useSchool, useSiteContent } from './SiteParts.jsx'
 
 export function ExecutivesPage() {
   const { execs } = useSiteContent(1)
@@ -15,4 +15,8 @@ export function ActivitiesPage() {
 export function GalleryPage() {
   const photos = useGallery(120)
   return <section><h1>Gallery</h1><p className="muted">Moments from our gatherings.</p><Gallery photos={photos} /></section>
+}
+export function SchoolPage() {
+  const { about, people } = useSchool()
+  return <section><h1>Our school</h1><p className="muted">Lagos African Church Grammar School, Ifako-Agege.</p><SchoolBoard about={about} people={people} /></section>
 }
