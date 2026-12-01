@@ -53,7 +53,7 @@ const NEWS_CATS = ['All', 'Association', 'School', 'Events']
 export function NewsBoard({ news, compact }) {
   const [cat, setCat] = useState('All')
   const [open, setOpen] = useState({})
-  if (news === null) return <p className="muted">Loading…</p>
+  if (news === null) return <p className="muted pulse">Loading…</p>
   const shown = news.filter(n => cat === 'All' || n.category === cat)
   return (
     <>
@@ -80,7 +80,7 @@ export function NewsBoard({ news, compact }) {
 }
 
 export function EventsList({ events, limit, upcomingOnly }) {
-  if (events === null) return <p className="muted">Loading…</p>
+  if (events === null) return <p className="muted pulse">Loading…</p>
   const today = new Date().toISOString().slice(0, 10)
   const isUp = e => (e.ends_on || e.starts_on) >= today
   const up = events.filter(isUp).sort((a, b) => (a.starts_on < b.starts_on ? -1 : 1))
@@ -125,7 +125,7 @@ export function Gallery({ photos, limit }) {
     return () => window.removeEventListener('keydown', k)
   }, [idx, shown.length])
 
-  if (photos === null) return <p className="muted">Loading…</p>
+  if (photos === null) return <p className="muted pulse">Loading…</p>
   const cur = idx !== null ? shown[idx] : null
   return (
     <>
@@ -160,7 +160,7 @@ export function Gallery({ photos, limit }) {
 }
 
 export function Executives({ execs }) {
-  if (execs === null) return <p className="muted">Loading…</p>
+  if (execs === null) return <p className="muted pulse">Loading…</p>
   if (!execs.length) return <p className="muted">The executive list will be published here soon.</p>
   return (
     <div className="lp-people">
@@ -185,7 +185,7 @@ export function useSchool() {
   return { about, people }
 }
 export function SchoolBoard({ about, people }) {
-  if (about === null || people === null) return <p className="muted">Loading…</p>
+  if (about === null || people === null) return <p className="muted pulse">Loading…</p>
   if (!about && !people.length) return <p className="muted">The school’s story and its past principals will be added here soon.</p>
   return (
     <>

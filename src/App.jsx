@@ -1,21 +1,24 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabase'
 import Auth from './Auth.jsx'
-import Review from './Review.jsx'
 import PhotoUpload from './PhotoUpload.jsx'
 import ChatPage from './ChatPage.jsx'
-import Books from './Books.jsx'
-import Marketplace from './Marketplace.jsx'
 import Landing from './Landing.jsx'
 import MemberHome from './MemberHome.jsx'
 import Avatar from './Avatar.jsx'
 import { ExecutivesPage, NewsPage, ActivitiesPage, GalleryPage, SchoolPage } from './Pages.jsx'
 import ReportDialog from './ReportDialog.jsx'
-import Moderation from './Moderation.jsx'
 import { useBlocks } from './useBlocks'
-import SiteAdmin from './SiteAdmin.jsx'
 import { usePresence } from './usePresence'
 import { useDMs } from './useDMs'
+import Toaster from './Toaster.jsx'
+
+// heavier sections load only when opened, which saves mobile data
+const Review = lazy(() => import('./Review.jsx'))
+const Books = lazy(() => import('./Books.jsx'))
+const Marketplace = lazy(() => import('./Marketplace.jsx'))
+const Moderation = lazy(() => import('./Moderation.jsx'))
+const SiteAdmin = lazy(() => import('./SiteAdmin.jsx'))
 
 const STAFF = ['coordinator', 'executive', 'admin']
 
@@ -31,6 +34,8 @@ export default function App() {
   const [reportTarget, setReportTarget] = useState(null)
   const [hasExecs, setHasExecs] = useState(false)
   const [hasSchool, setHasSchool] = useState(false)
+  const [offline, setOffline] = useState(!navigator.onLine)
+  const [installEvt, setInstallEvt] = useState(null)
 
   const me = profile?.status === 'approved' ? profile : null
   const online = usePresence(me)
@@ -38,6 +43,14 @@ export default function App() {
   const dm = useDMs(me, tab === 'chat' && view.kind === 'dm' ? view.person.id : null, blocks.blockedIds)
   const onlineIds = useMemo(() => new Set(online.map(o => o.id)), [online])
   const unreadFrom = dm.people.find(p => dm.unread[p.id] > 0)
+  const unreadTotal = Object.values(dm.unread).reduce((a, b) => a + b, 0)
+  useEffect(() => { document.title = (unreadTotal > 0 ? `(${unreadTotal}) ` : '') + 'Lafrosa National' }, [unreadTotal])
+  useEffect(() => {
+    const on = () => setOffline(false), off = () => setOffline(true)
+    const ask = e => { e.preventDefault(); setInstallEvt(e) }
+    window.addEventListener('online', on); window.addEventListener('offline', off); window.addEventListener('beforeinstallprompt', ask)
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); window.removeEventListener('beforeinstallprompt', ask) }
+  }, [])
   useEffect(() => {
     if (!me) return
     supabase.from('executives').select('id', { count: 'exact', head: true }).then(({ count }) => setHasExecs((count || 0) > 0))
@@ -69,19 +82,23 @@ export default function App() {
 
   return (
     <>
+      <Toaster />
+      {offline && <div className="offline" role="status">You are offline. Messages will not send until you reconnect.</div>}
       <header className="top">
         <div className="wrap bar">
           <a className="brand" href="/"><img src="/logo.png" alt="" width="40" height="40" />Lafrosa National</a>
           {session && (
             <div className="hright">
               {me && <span className="userchip"><Avatar path={me.avatar_path} name={me.full_name} size={32} />{me.full_name.split(' ')[0]}</span>}
+              {installEvt && <button className="btn small lp-light" onClick={async () => { installEvt.prompt(); await installEvt.userChoice; setInstallEvt(null) }}>Install app</button>}
               <button className="btn ghost small" onClick={signOut}>Sign out</button>
             </div>
           )}
         </div>
       </header>
       <main className="wrap">
-        {session === undefined && <p className="muted">Loading…</p>}
+        <Suspense fallback={<p className="muted pulse">Loading…</p>}>
+        {session === undefined && <p className="muted pulse">Loading…</p>}
         {session === null && <Auth key={authMode} sets={sets} initialMode={authMode} onBack={() => setPage('landing')} />}
         {session && error && <p className="msg err">{error}</p>}
         {session && profile && profile.status === 'pending' && (
@@ -125,6 +142,7 @@ export default function App() {
             {tab === 'moderation' && <Moderation me={me} />}
           </>
         )}
+        </Suspense>
       </main>
       {reportTarget && <ReportDialog target={reportTarget} blocks={blocks} onClose={() => setReportTarget(null)} />}
       {me && tab !== 'chat' && unreadFrom && (

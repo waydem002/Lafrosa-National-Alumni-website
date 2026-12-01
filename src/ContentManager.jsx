@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import { uploadSitePhoto } from './avatar'
 import { photoUrl } from './SiteParts.jsx'
+import { toast } from './toast'
 
 // One reusable add / edit / remove manager for website content (news, activities, gallery, executives, school people).
 export default function ContentManager({ title, table, orderBy, columns, fields, photo, canWrite = true, note, addLabel = 'Add' }) {
@@ -38,7 +39,7 @@ export default function ContentManager({ title, table, orderBy, columns, fields,
       const res = editing ? await supabase.from(table).update(row).eq('id', editing.id) : await supabase.from(table).insert(row)
       if (res.error) throw res.error
       if (editing && newPath && editing[photo.column]) await supabase.storage.from('site-media').remove([editing[photo.column]])
-      form.reset(); setEditing(null); load()
+      toast(editing ? 'Changes saved' : 'Added'); form.reset(); setEditing(null); load()
     } catch (err) {
       if (newPath) await supabase.storage.from('site-media').remove([newPath])
       setError(err.message)
@@ -52,7 +53,7 @@ export default function ContentManager({ title, table, orderBy, columns, fields,
     if (error) { setError(error.message); return }
     if (photo && r[photo.column]) await supabase.storage.from('site-media').remove([r[photo.column]])
     if (editing?.id === r.id) setEditing(null)
-    load()
+    toast('Removed'); load()
   }
   const startEdit = r => { setEditing(r); setError(''); setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50) }
   const val = f => (editing ? editing[f.name] ?? '' : f.default ?? '')

@@ -52,7 +52,7 @@ export default function Moderation({ me }) {
       <p className="muted">Messages members have reported. {me.role === 'coordinator' ? 'You see reports from your own set’s room.' : 'You see all reports.'}</p>
       {error && <p className="msg err">{error}</p>}
       <label className="muted"><input type="checkbox" checked={showDone} onChange={e => setShowDone(e.target.checked)} style={{ marginRight: 8 }} />Show resolved reports</label>
-      {rows === null && !error && <p className="muted">Loading…</p>}
+      {rows === null && !error && <p className="muted pulse">Loading…</p>}
       {rows && rows.length === 0 && <p>No reports waiting.</p>}
       {rows && rows.map(r => (
         <div className="card" key={r.id} style={{ marginTop: 16 }}>

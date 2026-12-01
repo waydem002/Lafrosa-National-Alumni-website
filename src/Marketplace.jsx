@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabase'
 import { shrink } from './avatar'
 import SignedImg from './SignedImg.jsx'
+import { toast } from './toast'
 
 const CATS = ['Products', 'Services', 'Jobs', 'Property', 'Other']
 const daysLeft = e => Math.max(0, Math.ceil((new Date(e) - Date.now()) / 86400000))
@@ -48,22 +49,22 @@ export default function Marketplace({ me, blocks, onMessage, onReport }) {
       const res = editing.id ? await supabase.from('listings').update(row).eq('id', editing.id) : await supabase.from('listings').insert(row)
       if (res.error) throw res.error
       if (editing.id && newPath && editing.image_path) await supabase.storage.from('listings').remove([editing.image_path])
-      setEditing(null); load()
+      toast(editing.id ? 'Listing updated' : 'Listing posted'); setEditing(null); load()
     } catch (err) {
       if (newPath) await supabase.storage.from('listings').remove([newPath])
       setError(err.message)
     }
     setBusy(false)
   }
-  async function act(fn) { setError(''); const { error } = await fn(); if (error) setError(error.message); else load() }
-  const markSold = l => act(() => supabase.from('listings').update({ status: 'sold' }).eq('id', l.id))
-  const renew = l => act(() => supabase.rpc('renew_listing', { p_id: l.id }))
+  async function act(fn, done) { setError(''); const { error } = await fn(); if (error) setError(error.message); else { toast(done); load() } }
+  const markSold = l => act(() => supabase.from('listings').update({ status: 'sold' }).eq('id', l.id), 'Marked as sold')
+  const renew = l => act(() => supabase.rpc('renew_listing', { p_id: l.id }), 'Renewed for 30 days')
   async function remove(l) {
     if (!window.confirm('Remove this listing?')) return
     const { error } = await supabase.from('listings').delete().eq('id', l.id)
     if (error) { setError(error.message); return }
     if (l.image_path) await supabase.storage.from('listings').remove([l.image_path])
-    load()
+    toast('Listing removed'); load()
   }
 
   return (
@@ -97,7 +98,7 @@ export default function Marketplace({ me, blocks, onMessage, onReport }) {
         {!mine && <input type="search" placeholder="Search listings" value={q} onChange={e => setQ(e.target.value)} aria-label="Search listings" />}
       </div>
 
-      {rows === null && !error && <p className="muted">Loading…</p>}
+      {rows === null && !error && <p className="muted pulse">Loading…</p>}
       {rows && shown.length === 0 && <p className="muted">{mine ? 'You have no listings yet.' : 'No listings here yet. Be the first to post one.'}</p>}
       <div className="mk-grid">
         {shown.map(l => {

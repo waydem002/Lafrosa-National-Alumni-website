@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import ContentManager from './ContentManager.jsx'
+import { toast } from './toast'
 
 const d = v => (v ? new Date(String(v).length === 10 ? v + 'T00:00:00' : v).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) : '')
 const NEWS = ['Association', 'School', 'Events']
@@ -14,7 +15,7 @@ function SchoolAbout() {
   async function save(e) {
     e.preventDefault(); setMsg('')
     const { error } = await supabase.from('site_settings').upsert({ key: 'school_about', value: text, updated_at: new Date().toISOString() }, { onConflict: 'key' })
-    setMsg(error ? error.message : 'Saved.')
+    setMsg(error ? error.message : 'Saved.'); if (!error) toast('Saved')
   }
   return (
     <form className="card fld" onSubmit={save}>

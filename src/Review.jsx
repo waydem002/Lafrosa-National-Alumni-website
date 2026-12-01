@@ -24,7 +24,7 @@ export default function Review() {
       <h1>Approve members</h1>
       <p className="muted">Only approve people you know were in the set they chose.</p>
       {error && <p className="msg err">{error}</p>}
-      {rows === null && !error && <p className="muted">Loading…</p>}
+      {rows === null && !error && <p className="muted pulse">Loading…</p>}
       {rows && rows.length === 0 && <p>No one is waiting for approval.</p>}
       {rows && rows.map(r => (
         <div className="card row" key={r.id}>
