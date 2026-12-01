@@ -1,3 +1,4 @@
+import InstallButton from './InstallButton.jsx'
 import { CountdownCard, NewsBoard, EventsList, Gallery, Executives, SchoolBoard, useSiteContent, useEvents, useGallery, useSchool } from './SiteParts.jsx'
 
 export default function Landing({ onSignIn, onJoin }) {
@@ -25,7 +26,7 @@ export default function Landing({ onSignIn, onJoin }) {
             <h1>Once a Lafrosa, always a Lafrosa</h1>
             <p className="lp-motto">Knowledge is best with God.</p>
             <p>One family of old students, from every set, with one home online. Catch up with classmates, follow what the association is doing, and read how its money is used.</p>
-            <p className="lp-cta"><button className="btn lp-light" onClick={onJoin}>Join the association</button> <button className="btn ghost lp-ghost" onClick={onSignIn}>Member sign in</button></p>
+            <p className="lp-cta"><button className="btn lp-light" onClick={onJoin}>Join the association</button> <button className="btn ghost lp-ghost" onClick={onSignIn}>Member sign in</button> <InstallButton className="btn ghost lp-ghost" /></p>
           </div>
           <CountdownCard />
         </div>

@@ -12,6 +12,7 @@ import { useBlocks } from './useBlocks'
 import { usePresence } from './usePresence'
 import { useDMs } from './useDMs'
 import Toaster from './Toaster.jsx'
+import InstallButton from './InstallButton.jsx'
 
 // heavier sections load only when opened, which saves mobile data
 const Review = lazy(() => import('./Review.jsx'))
@@ -35,7 +36,6 @@ export default function App() {
   const [hasExecs, setHasExecs] = useState(false)
   const [hasSchool, setHasSchool] = useState(false)
   const [offline, setOffline] = useState(!navigator.onLine)
-  const [installEvt, setInstallEvt] = useState(null)
 
   const me = profile?.status === 'approved' ? profile : null
   const online = usePresence(me)
@@ -47,9 +47,8 @@ export default function App() {
   useEffect(() => { document.title = (unreadTotal > 0 ? `(${unreadTotal}) ` : '') + 'Lafrosa National' }, [unreadTotal])
   useEffect(() => {
     const on = () => setOffline(false), off = () => setOffline(true)
-    const ask = e => { e.preventDefault(); setInstallEvt(e) }
-    window.addEventListener('online', on); window.addEventListener('offline', off); window.addEventListener('beforeinstallprompt', ask)
-    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); window.removeEventListener('beforeinstallprompt', ask) }
+    window.addEventListener('online', on); window.addEventListener('offline', off)
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off) }
   }, [])
   useEffect(() => {
     if (!me) return
@@ -90,7 +89,7 @@ export default function App() {
           {session && (
             <div className="hright">
               {me && <span className="userchip"><Avatar path={me.avatar_path} name={me.full_name} size={32} />{me.full_name.split(' ')[0]}</span>}
-              {installEvt && <button className="btn small lp-light" onClick={async () => { installEvt.prompt(); await installEvt.userChoice; setInstallEvt(null) }}>Install app</button>}
+              <InstallButton />
               <button className="btn ghost small" onClick={signOut}>Sign out</button>
             </div>
           )}

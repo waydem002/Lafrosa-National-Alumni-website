@@ -19,6 +19,9 @@ class Boundary extends React.Component {
   }
 }
 
+// keep the browser's "install" offer, if it makes one, so the Install button can use it later
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__installPrompt = e; window.dispatchEvent(new Event('installready')) })
+
 createRoot(document.getElementById('root')).render(<Boundary><App /></Boundary>)
 
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(error => console.error('Service worker registration failed:', error)))
