@@ -13,6 +13,7 @@ import { usePresence } from './usePresence'
 import { useDMs } from './useDMs'
 import Toaster from './Toaster.jsx'
 import InstallButton from './InstallButton.jsx'
+import UserMenu from './UserMenu.jsx'
 
 // heavier sections load only when opened, which saves mobile data
 const Review = lazy(() => import('./Review.jsx'))
@@ -85,12 +86,11 @@ export default function App() {
       {offline && <div className="offline" role="status">You are offline. Messages will not send until you reconnect.</div>}
       <header className="top">
         <div className="wrap bar">
-          <a className="brand" href="/"><img src="/logo.png" alt="" width="40" height="40" />Lafrosa National</a>
+          <a className="brand" href="/"><img src="/logo.png" alt="" width="52" height="52" />Lafrosa National</a>
           {session && (
             <div className="hright">
-              {me && <span className="userchip"><Avatar path={me.avatar_path} name={me.full_name} size={32} />{me.full_name.split(' ')[0]}</span>}
               <InstallButton />
-              <button className="btn ghost small" onClick={signOut}>Sign out</button>
+              {me ? <UserMenu me={me} onProfile={() => setTab('home')} onSignOut={signOut} /> : <button className="btn ghost small" onClick={signOut}>Sign out</button>}
             </div>
           )}
         </div>

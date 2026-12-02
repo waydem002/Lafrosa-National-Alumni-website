@@ -4,15 +4,16 @@ import { openChannel } from './live'
 
 export function useDMs(profile, activeId, blockedIds) {
   const me = profile?.id
-  const key = 'lafrosa-read-' + me
   const [all, setAll] = useState([])
-  const [reads, setReads] = useState({})
+  const [reads, setReads] = useState(null) // null until loaded; then { personId: time they were last read up to }
   const visible = useMemo(() => all.filter(m => !blockedIds?.has(m.sender_id === me ? m.recipient_id : m.sender_id)), [all, blockedIds, me])
 
   useEffect(() => {
-    if (!me) { setAll([]); return }
-    try { setReads(JSON.parse(localStorage.getItem(key) || '{}')) } catch { setReads({}) }
+    if (!me) { setAll([]); setReads(null); return }
     let alive = true
+    supabase.from('dm_reads').select('peer_id, read_up_to').then(({ data }) => {
+      if (alive) setReads(Object.fromEntries((data || []).map(r => [r.peer_id, r.read_up_to])))
+    })
     const load = () => supabase.from('direct_messages').select('*').order('created_at', { ascending: false }).limit(500)
       .then(({ data }) => { if (alive && data) setAll(data.reverse()) })
     load()
@@ -24,23 +25,22 @@ export function useDMs(profile, activeId, blockedIds) {
     return () => { alive = false; stop() }
   }, [me])
 
-  // opening a chat marks everything from that person as read
+  // opening a chat marks everything from that person as read, and the account remembers it on every device
   useEffect(() => {
-    if (!activeId || !me) return
+    if (!activeId || !me || reads === null) return
     const latest = all.filter(m => m.sender_id === activeId && m.recipient_id === me).map(m => m.created_at).sort().pop()
     if (!latest) return
-    setReads(r => {
-      if ((r[activeId] || '') >= latest) return r
-      const n = { ...r, [activeId]: latest }
-      try { localStorage.setItem(key, JSON.stringify(n)) } catch { /* ignore */ }
-      return n
-    })
-  }, [activeId, all, me])
+    if (reads[activeId] && new Date(reads[activeId]) >= new Date(latest)) return
+    setReads(r => ({ ...r, [activeId]: latest }))
+    supabase.from('dm_reads').upsert({ reader_id: me, peer_id: activeId, read_up_to: latest }, { onConflict: 'reader_id,peer_id' })
+      .then(({ error }) => { if (error) console.error('Failed to save direct-message read status:', error) })
+  }, [activeId, all, me, reads])
 
   const unread = useMemo(() => {
     const u = {}
+    if (reads === null) return u
     for (const m of visible) {
-      if (m.recipient_id === me && m.sender_id !== activeId && m.created_at > (reads[m.sender_id] || '')) u[m.sender_id] = (u[m.sender_id] || 0) + 1
+      if (m.recipient_id === me && m.sender_id !== activeId && (!reads[m.sender_id] || new Date(m.created_at) > new Date(reads[m.sender_id]))) u[m.sender_id] = (u[m.sender_id] || 0) + 1
     }
     return u
   }, [visible, reads, me, activeId])

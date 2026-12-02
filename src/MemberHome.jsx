@@ -12,7 +12,6 @@ export default function MemberHome({ me, onNavigate, unread, onlineCount, onProf
   const [report, setReport] = useState(null)
   const [waiting, setWaiting] = useState(null)
   const staff = ['coordinator', 'executive', 'admin'].includes(me.role)
-  const first = me.full_name.split(' ')[0]
 
   useEffect(() => {
     supabase.from('dues_years').select('year').order('year', { ascending: false }).limit(1).then(async ({ data }) => {
@@ -34,8 +33,8 @@ export default function MemberHome({ me, onNavigate, unread, onlineCount, onProf
       <div className="mh-welcome">
         <Avatar path={me.avatar_path} name={me.full_name} size={60} />
         <div className="mh-wtext">
-          <h1>Welcome back, {first}</h1>
-          <p>Set of {me.sets?.label} · {me.role} · <i>Once a Lafrosa, always a Lafrosa</i></p>
+          <h1>Welcome to Lafrosa</h1>
+          <p><b>{me.full_name}</b> · Set of {me.sets?.label} · {me.role}</p>
         </div>
         {!me.avatar_path && <PhotoUpload profile={me} onDone={onProfileChanged} compact />}
       </div>
