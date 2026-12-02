@@ -32,8 +32,7 @@ export function useDMs(profile, activeId, blockedIds) {
     if (!latest) return
     if (reads[activeId] && new Date(reads[activeId]) >= new Date(latest)) return
     setReads(r => ({ ...r, [activeId]: latest }))
-    supabase.from('dm_reads').upsert({ reader_id: me, peer_id: activeId, read_up_to: latest }, { onConflict: 'reader_id,peer_id' })
-      .then(({ error }) => { if (error) console.error('Failed to save direct-message read status:', error) })
+    supabase.from('dm_reads').upsert({ reader_id: me, peer_id: activeId, read_up_to: latest }, { onConflict: 'reader_id,peer_id' }).then(() => {})
   }, [activeId, all, me, reads])
 
   const unread = useMemo(() => {

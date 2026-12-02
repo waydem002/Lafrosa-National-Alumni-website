@@ -14,6 +14,8 @@ import { useDMs } from './useDMs'
 import Toaster from './Toaster.jsx'
 import InstallButton from './InstallButton.jsx'
 import UserMenu from './UserMenu.jsx'
+import ProfilePage from './ProfilePage.jsx'
+import ResetPassword from './ResetPassword.jsx'
 
 // heavier sections load only when opened, which saves mobile data
 const Review = lazy(() => import('./Review.jsx'))
@@ -36,6 +38,7 @@ export default function App() {
   const [reportTarget, setReportTarget] = useState(null)
   const [hasExecs, setHasExecs] = useState(false)
   const [hasSchool, setHasSchool] = useState(false)
+  const [recovery, setRecovery] = useState(false)
   const [offline, setOffline] = useState(!navigator.onLine)
 
   const me = profile?.status === 'approved' ? profile : null
@@ -62,7 +65,7 @@ export default function App() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    const { data } = supabase.auth.onAuthStateChange((event, s) => { setSession(s); if (event === 'PASSWORD_RECOVERY') setRecovery(true) })
     supabase.from('sets').select('id,label').order('start_year').then(({ data }) => setSets(data || []))
     return () => data.subscription.unsubscribe()
   }, [])
@@ -78,6 +81,7 @@ export default function App() {
   const signOut = () => { setView({ kind: 'general' }); setTab('home'); setPage('landing'); supabase.auth.signOut() }
   const goAuth = mode => { setAuthMode(mode); setPage('auth') }
 
+  if (recovery && session) return <ResetPassword onDone={() => setRecovery(false)} />
   if (session === null && page === 'landing') return <Landing onSignIn={() => goAuth('signin')} onJoin={() => goAuth('signup')} />
 
   return (
@@ -90,7 +94,7 @@ export default function App() {
           {session && (
             <div className="hright">
               <InstallButton />
-              {me ? <UserMenu me={me} onProfile={() => setTab('home')} onSignOut={signOut} /> : <button className="btn ghost small" onClick={signOut}>Sign out</button>}
+              {me ? <UserMenu me={me} onProfile={() => setTab('profile')} onSignOut={signOut} /> : <button className="btn ghost small" onClick={signOut}>Sign out</button>}
             </div>
           )}
         </div>
@@ -129,6 +133,7 @@ export default function App() {
                 unread={Object.values(dm.unread).reduce((a, b) => a + b, 0)} onlineCount={online.length} />
             )}
             {tab === 'chat' && <ChatPage me={me} online={online} onlineIds={onlineIds} dm={dm} view={view} setView={setView} blocks={blocks} onReport={setReportTarget} />}
+            {tab === 'profile' && <ProfilePage me={me} email={session?.user?.email} blocks={blocks} onChanged={loadProfile} onSignOut={signOut} />}
             {tab === 'executives' && <ExecutivesPage />}
             {tab === 'school' && <SchoolPage />}
             {tab === 'news' && <NewsPage />}

@@ -81,19 +81,11 @@ export default function MemberHome({ me, onNavigate, unread, onlineCount, onProf
               <b>{waiting === 0 ? 'No one is waiting' : `${waiting} waiting for approval`}</b>
             </button>
           )}
-          <div className="card">
+          <button className="card qcard" onClick={() => onNavigate('profile')}>
             <span className="qlabel">Your profile</span>
-            <p style={{ margin: '6px 0 10px' }}><b>{me.full_name}</b><br /><span className="muted">Set of {me.sets?.label} · member since {longDate(me.created_at || Date.now())}</span></p>
-            {me.avatar_path && <PhotoUpload profile={me} onDone={onProfileChanged} compact />}
-            {blocks.list.length > 0 && (
-              <>
-                <p className="qlabel" style={{ marginTop: 14 }}>People you blocked</p>
-                <ul className="plain">{blocks.list.map(b => (
-                  <li key={b.blocked_id}>{b.blocked_name || 'Member'} <button className="link" onClick={() => blocks.unblock(b.blocked_id)}>Unblock</button></li>
-                ))}</ul>
-              </>
-            )}
-          </div>
+            <b>{me.full_name}</b>
+            <span className="muted">Set of {me.sets?.label} · member since {longDate(me.created_at || Date.now())}</span>
+          </button>
         </aside>
       </div>
     </div>

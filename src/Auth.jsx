@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { supabase } from './supabase'
 import { uploadAvatar } from './avatar'
+import Forgot from './Forgot.jsx'
 
 function PasswordField({ mode }) {
   const [show, setShow] = useState(false)
@@ -21,6 +22,7 @@ function PasswordField({ mode }) {
 
 export default function Auth({ sets, initialMode = 'signin', onBack }) {
   const [mode, setMode] = useState(initialMode)
+  const [forgot, setForgot] = useState(false)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState({ type: '', text: '' })
 
@@ -44,6 +46,8 @@ export default function Auth({ sets, initialMode = 'signin', onBack }) {
     }
     setBusy(false)
   }
+
+  if (forgot) return <Forgot onBack={() => setForgot(false)} />
 
   return (
     <section className="card narrow">
@@ -76,6 +80,7 @@ export default function Auth({ sets, initialMode = 'signin', onBack }) {
           {mode === 'signin' ? 'Join the association' : 'Sign in'}
         </button>
       </p>
+      {mode === 'signin' && <p><button type="button" className="link" onClick={() => setForgot(true)}>Forgot your password?</button></p>}
       {onBack && <p><button className="link" onClick={onBack}>← Back to the home page</button></p>}
     </section>
   )
