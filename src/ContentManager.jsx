@@ -5,7 +5,7 @@ import { photoUrl } from './SiteParts.jsx'
 import { toast } from './toast'
 
 // One reusable add / edit / remove manager for website content (news, activities, gallery, executives, school people).
-export default function ContentManager({ title, table, orderBy, columns, fields, photo, canWrite = true, note, addLabel = 'Add' }) {
+export default function ContentManager({ title, table, orderBy, columns, fields, photo, canWrite = true, note, addLabel = 'Add', onLoaded }) {
   const [rows, setRows] = useState([])
   const [editing, setEditing] = useState(null)
   const [error, setError] = useState('')
@@ -16,7 +16,7 @@ export default function ContentManager({ title, table, orderBy, columns, fields,
     let q = supabase.from(table).select('*')
     for (const [c, asc] of orderBy) q = q.order(c, { ascending: asc })
     const { data, error } = await q.limit(100)
-    if (error) setError(error.message); else setRows(data)
+    if (error) setError(error.message); else { setRows(data); onLoaded?.(data) }
   }
   useEffect(() => { load() }, [])
 
@@ -30,6 +30,7 @@ export default function ContentManager({ title, table, orderBy, columns, fields,
       for (const f of fields) {
         let v = fd.get(f.name)
         if (f.type === 'number') v = v === '' || v === null ? (f.nullable ? null : 0) : Number(v)
+        else if (f.asNumber) v = v ? Number(v) : null
         else if (v === '' && f.nullable) v = null
         row[f.name] = v
       }
@@ -71,7 +72,7 @@ export default function ContentManager({ title, table, orderBy, columns, fields,
             <div key={f.name}>
               <label htmlFor={id(f)}>{f.label}</label>
               {f.type === 'textarea' ? <textarea id={id(f)} name={f.name} rows={4} required={f.required} defaultValue={val(f)} />
-                : f.type === 'select' ? <select id={id(f)} name={f.name} defaultValue={val(f) || f.options[0]}>{f.options.map(o => <option key={o}>{o}</option>)}</select>
+                : f.type === 'select' ? <select id={id(f)} name={f.name} defaultValue={val(f) === '' || val(f) == null ? (typeof f.options[0] === 'string' ? f.options[0] : '') : String(val(f))}>{f.options.map(o => typeof o === 'string' ? <option key={o}>{o}</option> : <option key={o.value} value={o.value}>{o.label}</option>)}</select>
                 : <input id={id(f)} name={f.name} type={f.type || 'text'} required={f.required} defaultValue={f.type === 'date' ? String(val(f)).slice(0, 10) : val(f)} {...(f.type === 'number' ? { min: 0, step: 'any' } : {})} />}
             </div>
           ))}

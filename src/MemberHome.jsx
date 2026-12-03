@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import Avatar from './Avatar.jsx'
 import PhotoUpload from './PhotoUpload.jsx'
-import { CountdownCard, NewsBoard, EventsList, Gallery, Executives, useSiteContent, useEvents, useGallery, naira, longDate } from './SiteParts.jsx'
+import { CountdownCard, NewsBoard, EventsList, EventModal, Gallery, ExecutivesBoard, useSiteContent, useEvents, useGallery, naira, longDate } from './SiteParts.jsx'
 
 export default function MemberHome({ me, onNavigate, unread, onlineCount, onProfileChanged, blocks }) {
   const { news, execs } = useSiteContent(3)
   const events = useEvents()
   const photos = useGallery(4)
   const [dues, setDues] = useState(null)
+  const [ev, setEv] = useState(null)
   const [report, setReport] = useState(null)
   const [waiting, setWaiting] = useState(null)
   const staff = ['coordinator', 'executive', 'admin'].includes(me.role)
@@ -30,6 +31,7 @@ export default function MemberHome({ me, onNavigate, unread, onlineCount, onProf
 
   return (
     <div className="mh">
+      {ev && <EventModal event={ev} me={me} onClose={() => setEv(null)} />}
       <div className="mh-welcome">
         <Avatar path={me.avatar_path} name={me.full_name} size={60} />
         <div className="mh-wtext">
@@ -47,13 +49,13 @@ export default function MemberHome({ me, onNavigate, unread, onlineCount, onProf
           </section>
           <section>
             <div className="sechead"><h2>Upcoming activities</h2><button className="link" onClick={() => onNavigate('activities')}>All activities</button></div>
-            <EventsList events={events} upcomingOnly limit={3} />
+            <EventsList events={events} upcomingOnly limit={3} onOpen={setEv} />
           </section>
           <section>
             <div className="sechead"><h2>From the gallery</h2><button className="link" onClick={() => onNavigate('gallery')}>See all photos</button></div>
             <Gallery photos={photos} limit={4} />
           </section>
-          {execs?.length > 0 && <section><h2>National executives</h2><Executives execs={execs} /></section>}
+          {execs?.length > 0 && <section><div className="sechead"><h2>National executives</h2><button className="link" onClick={() => onNavigate('executives')}>All executives</button></div><ExecutivesBoard execs={execs.slice(0, 4)} /></section>}
         </div>
 
         <aside className="mh-side">

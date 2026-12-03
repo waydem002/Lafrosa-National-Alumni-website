@@ -14,6 +14,7 @@ import { useDMs } from './useDMs'
 import Toaster from './Toaster.jsx'
 import InstallButton from './InstallButton.jsx'
 import UserMenu from './UserMenu.jsx'
+import BottomNav from './BottomNav.jsx'
 import ProfilePage from './ProfilePage.jsx'
 import ResetPassword from './ResetPassword.jsx'
 
@@ -81,6 +82,10 @@ export default function App() {
   const signOut = () => { setView({ kind: 'general' }); setTab('home'); setPage('landing'); supabase.auth.signOut() }
   const goAuth = mode => { setAuthMode(mode); setPage('auth') }
 
+  const navTabs = me ? [['home', 'Home'], ['chat', 'Chat rooms'], ['news', 'News'], ['activities', 'Activities'], ['gallery', 'Gallery'], ['market', 'Marketplace'],
+    ...(hasExecs ? [['executives', 'Executives']] : []), ...(hasSchool ? [['school', 'Our school']] : []), ['books', 'Open books'], ['profile', 'Your profile'],
+    ...(['admin', 'executive'].includes(me.role) ? [['site', 'Website']] : []), ...(STAFF.includes(me.role) ? [['review', 'Approve members'], ['moderation', 'Moderation']] : [])] : []
+
   if (recovery && session) return <ResetPassword onDone={() => setRecovery(false)} />
   if (session === null && page === 'landing') return <Landing onSignIn={() => goAuth('signin')} onJoin={() => goAuth('signup')} />
 
@@ -137,7 +142,7 @@ export default function App() {
             {tab === 'executives' && <ExecutivesPage />}
             {tab === 'school' && <SchoolPage />}
             {tab === 'news' && <NewsPage />}
-            {tab === 'activities' && <ActivitiesPage />}
+            {tab === 'activities' && <ActivitiesPage me={me} />}
             {tab === 'gallery' && <GalleryPage />}
             {tab === 'market' && <Marketplace me={me} blocks={blocks} onReport={setReportTarget} onMessage={person => { setView({ kind: 'dm', person }); setTab('chat') }} />}
             {tab === 'books' && <Books profile={me} />}
@@ -148,6 +153,7 @@ export default function App() {
         )}
         </Suspense>
       </main>
+      {me && <BottomNav tabs={navTabs} tab={tab} setTab={setTab} chatDot={!!unreadFrom} />}
       {reportTarget && <ReportDialog target={reportTarget} blocks={blocks} onClose={() => setReportTarget(null)} />}
       {me && tab !== 'chat' && unreadFrom && (
         <button className="dockchip" onClick={() => { setView({ kind: 'dm', person: { id: unreadFrom.id, name: unreadFrom.name, avatar: unreadFrom.avatar } }); setTab('chat') }}>

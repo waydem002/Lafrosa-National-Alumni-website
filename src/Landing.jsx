@@ -1,63 +1,151 @@
+import { useEffect, useState } from 'react'
 import InstallButton from './InstallButton.jsx'
-import { CountdownCard, NewsBoard, EventsList, Gallery, Executives, SchoolBoard, useSiteContent, useEvents, useGallery, useSchool } from './SiteParts.jsx'
+import PageBanner from './PageBanner.jsx'
+import { TopBar, SiteFooter } from './PublicParts.jsx'
+import { CountdownBoxes, NewsBoard, EventsList, EventBody, Gallery, AlbumsView, ExecutivesBoard, Timeline, SchoolBoard,
+  useSiteContent, useEvents, useGallery, useAlbums, useMilestones, useSchool, useSettings } from './SiteParts.jsx'
+
+const DEFAULT_ABOUT = 'Lafrosa National is the old students’ association of Lagos African Church Grammar School. We bring every graduating set together to support one another and the school we all came from.'
+const PILLARS = [
+  ['Chat rooms', 'A general room for every set, a private room for each set, and one-to-one chats with classmates.'],
+  ['Open books', 'Reports from the executives on what the association has done and how its money was used.'],
+  ['Verified members', 'Each new member is confirmed by their set coordinator, so the community stays for real old students.'],
+]
+
+function useRoute() {
+  const get = () => (window.location.hash.startsWith('#/') ? window.location.hash.slice(2) : '')
+  const [r, setR] = useState(get)
+  useEffect(() => {
+    const f = () => { setR(get()); window.scrollTo(0, 0) }
+    window.addEventListener('hashchange', f)
+    return () => window.removeEventListener('hashchange', f)
+  }, [])
+  return r
+}
 
 export default function Landing({ onSignIn, onJoin }) {
-  const { news, execs } = useSiteContent(6)
+  const route = useRoute()
+  const [page = '', id] = route.split('/')
+  const [menu, setMenu] = useState(false)
+  const { news, execs } = useSiteContent(30)
   const events = useEvents()
-  const photos = useGallery(60)
+  const photos = useGallery(120)
+  const albums = useAlbums()
+  const milestones = useMilestones()
   const school = useSchool()
+  const settings = useSettings()
   const hasSchool = !!school.about || school.people?.length > 0
-  return (
-    <div className="lp">
-      <header className="lp-top">
-        <div className="wrap lp-bar">
-          <a className="brand" href="#top"><img src="/logo.png" alt="" width="40" height="40" />Lafrosa National</a>
-          <nav aria-label="Main"><a href="#about">About</a><a href="#news">News</a><a href="#activities">Activities</a><a href="#gallery">Gallery</a>{hasSchool && <a href="#school">Our school</a>}{execs?.length > 0 && <a href="#executives">Executives</a>}</nav>
-          <button className="btn ghost small" onClick={onSignIn}>Sign in</button>
-          <button className="btn small" onClick={onJoin}>Join</button>
-        </div>
-      </header>
+  useEffect(() => { setMenu(false) }, [route])
 
-      <section className="lp-hero" id="top">
-        <div className="wrap lp-hero-grid">
-          <div>
-            <img className="lp-logo" src="/logo.png" alt="Lafrosa National crest" width="120" height="120" />
+  const today = new Date().toISOString().slice(0, 10)
+  const next = events?.filter(e => (e.ends_on || e.starts_on) >= today).sort((a, b) => (a.starts_on < b.starts_on ? -1 : 1))[0]
+  const nav = [['', 'Home'], ['about', 'About'], ['events', 'Events'], ['news', 'News'], ['gallery', 'Gallery'], ['executives', 'Executives'], ...(hasSchool ? [['school', 'Our school']] : []), ['contact', 'Contact']]
+  const openEvent = e => { window.location.hash = '#/events/' + e.id }
+  const pillars = <div className="lp-cols">{PILLARS.map(([t, d]) => <div className="card" key={t}><h3>{t}</h3><p className="muted">{d}</p></div>)}</div>
+
+  let body
+  if (page === 'about') {
+    body = (
+      <>
+        <PageBanner full title="About us" subtitle="Lafrosa National, the old students’ association of Lagos African Church Grammar School" />
+        <section className="lp-sec"><div className="wrap"><h2>Our mission</h2><p className="lp-lead prewrap">{settings.about_text || DEFAULT_ABOUT}</p>{pillars}</div></section>
+        <section className="lp-sec lp-alt"><div className="wrap"><h2>Our history</h2><Timeline items={milestones} /></div></section>
+      </>
+    )
+  } else if (page === 'events') {
+    const ev = id && events ? events.find(e => String(e.id) === id) : null
+    body = id ? (
+      <>
+        <PageBanner full title={ev ? ev.title : 'Event'} subtitle="Lafrosa National" />
+        <section className="lp-sec"><div className="wrap">
+          <p><a className="link" href="#/events">← All events</a></p>
+          {events === null ? <p className="muted pulse">Loading…</p> : ev ? <EventBody event={ev} me={null} onSignIn={onSignIn} hideTitle /> : <p className="muted">That event could not be found.</p>}
+        </div></section>
+      </>
+    ) : (
+      <>
+        <PageBanner full title="Events" subtitle="Conventions, meetings and gatherings of the national body" />
+        <section className="lp-sec"><div className="wrap"><EventsList events={events} onOpen={openEvent} /></div></section>
+      </>
+    )
+  } else if (page === 'news') {
+    body = (<><PageBanner full title="News" subtitle="From the association and the school" /><section className="lp-sec"><div className="wrap"><NewsBoard news={news} /></div></section></>)
+  } else if (page === 'gallery') {
+    body = (<><PageBanner full title="Gallery" subtitle="Moments from our gatherings" /><section className="lp-sec"><div className="wrap"><AlbumsView photos={photos} albums={albums} /></div></section></>)
+  } else if (page === 'executives') {
+    body = (<><PageBanner full title="National executives" subtitle="The officers who run the association on our behalf" /><section className="lp-sec"><div className="wrap"><ExecutivesBoard execs={execs} /></div></section></>)
+  } else if (page === 'school') {
+    body = (<><PageBanner full title="Our school" subtitle="Lagos African Church Grammar School, Ifako-Agege" /><section className="lp-sec"><div className="wrap"><SchoolBoard about={school.about} people={school.people} /></div></section></>)
+  } else if (page === 'contact') {
+    body = (
+      <>
+        <PageBanner full title="Contact us" subtitle="We would love to hear from you" />
+        <section className="lp-sec"><div className="wrap">
+          <div className="card contactcard">
+            {settings.contact_email || settings.contact_phone || settings.contact_address ? (
+              <dl className="kv">
+                {settings.contact_email && <div><dt>Email</dt><dd><a href={'mailto:' + settings.contact_email}>{settings.contact_email}</a></dd></div>}
+                {settings.contact_phone && <div><dt>Phone</dt><dd><a href={'tel:' + settings.contact_phone.replace(/\s/g, '')}>{settings.contact_phone}</a></dd></div>}
+                {settings.contact_address && <div><dt>Address</dt><dd className="prewrap">{settings.contact_address}</dd></div>}
+              </dl>
+            ) : <p className="muted">Contact details will be added here soon. Members can reach the executives through the chat rooms once they have joined.</p>}
+            <p><button className="btn" onClick={onJoin}>Join the association</button> <button className="btn ghost" onClick={onSignIn}>Member sign in</button></p>
+          </div>
+        </div></section>
+      </>
+    )
+  } else {
+    body = (
+      <>
+        <section className="phero">
+          <div className="wrap">
+            <img className="lp-logo" src="/logo.png" alt="Lafrosa National crest" width="104" height="104" />
             <p className="lp-kicker">Lagos African Church Grammar School, Ifako-Agege</p>
             <h1>Once a Lafrosa, always a Lafrosa</h1>
             <p className="lp-motto">Knowledge is best with God.</p>
-            <p>One family of old students, from every set, with one home online. Catch up with classmates, follow what the association is doing, and read how its money is used.</p>
+            <p className="heroline">One family of old students, from every set, with one home online. Catch up with classmates, follow what the association is doing, and read how its money is used.</p>
             <p className="lp-cta"><button className="btn lp-light" onClick={onJoin}>Join the association</button> <button className="btn ghost lp-ghost" onClick={onSignIn}>Member sign in</button> <InstallButton className="btn ghost lp-ghost" /></p>
           </div>
-          <CountdownCard />
+        </section>
+        {next && (
+          <div className="wrap evfloat">
+            <div className="evcard">
+              <span className="evlabel">Upcoming event</span>
+              <div className="evdate"><b>{new Date(next.starts_on + 'T00:00:00').getDate()}</b><span>{new Date(next.starts_on + 'T00:00:00').toLocaleDateString([], { month: 'short', year: 'numeric' })}</span></div>
+              <div className="evtext">
+                <h3>{next.title}</h3>
+                <p>{next.venue}</p>
+                <p className="evbtns"><a className="btn lp-light small" href={'#/events/' + next.id}>View event</a> <button className="btn ghost lp-ghost small" onClick={onJoin}>Join with us</button></p>
+              </div>
+              <CountdownBoxes date={next.starts_on} />
+            </div>
+          </div>
+        )}
+        <section className="lp-sec"><div className="wrap"><h2>One family, every set</h2><p className="lp-lead prewrap">{settings.about_text || DEFAULT_ABOUT}</p>{pillars}</div></section>
+        <section className="lp-sec lp-alt"><div className="wrap"><div className="sechead"><h2>Latest news</h2><a className="link" href="#/news">All news</a></div><NewsBoard news={news?.slice(0, 3) ?? null} compact /></div></section>
+        <section className="lp-sec"><div className="wrap"><div className="sechead"><h2>Moments from our gatherings</h2><a className="link" href="#/gallery">Open the gallery</a></div><Gallery photos={photos} limit={4} /></div></section>
+        {execs?.length > 0 && <section className="lp-sec lp-alt"><div className="wrap"><div className="sechead"><h2>National executives</h2><a className="link" href="#/executives">Meet the executives</a></div><ExecutivesBoard execs={execs.slice(0, 4)} /></div></section>}
+        <section className="lp-join"><div className="wrap"><h2>Are you a Lafrosa member?</h2><p>Create your account, join your set and be part of the conversation. Your set coordinator will confirm your membership.</p><button className="btn lp-light" onClick={onJoin}>Join the association</button></div></section>
+      </>
+    )
+  }
+
+  return (
+    <div className="lp pub">
+      <TopBar settings={settings} />
+      <header className="pubhead">
+        <div className="wrap pubbar">
+          <a className="brand" href="#/"><img src="/logo.png" alt="" width="46" height="46" />Lafrosa National</a>
+          <nav className={'pubnav' + (menu ? ' open' : '')} aria-label="Main">
+            {nav.map(([k, l]) => <a key={k} href={'#/' + k} aria-current={page === k ? 'page' : undefined}>{l}</a>)}
+          </nav>
+          <button className="btn ghost small hide-m" onClick={onSignIn}>Sign in</button>
+          <button className="btn small" onClick={onJoin}>Join</button>
+          <button className="btn ghost small menubtn" onClick={() => setMenu(m => !m)} aria-expanded={menu} aria-label="Menu">Menu</button>
         </div>
-      </section>
-
-      <section id="about" className="lp-sec"><div className="wrap">
-        <h2>One family, every set</h2>
-        <p className="lp-lead">Lafrosa National is the old students’ association of Lagos African Church Grammar School. We bring every graduating set together to support one another and the school we all came from.</p>
-        <div className="lp-cols">
-          <div className="card"><h3>Chat rooms</h3><p className="muted">A general room for every set, a private room for each set, and one-to-one chats with classmates.</p></div>
-          <div className="card"><h3>Open books</h3><p className="muted">Reports from the executives on what the association has done and how its money was used.</p></div>
-          <div className="card"><h3>Verified members</h3><p className="muted">Each new member is confirmed by their set coordinator, so the community stays for real old students.</p></div>
-        </div>
-      </div></section>
-
-      <section id="news" className="lp-sec lp-alt"><div className="wrap"><h2>From the association and the school</h2><NewsBoard news={news} /></div></section>
-      <section id="activities" className="lp-sec"><div className="wrap"><h2>What the national body is doing</h2><EventsList events={events} /></div></section>
-      <section id="gallery" className="lp-sec lp-alt"><div className="wrap"><h2>Moments from our gatherings</h2><Gallery photos={photos} /></div></section>
-      {hasSchool && <section id="school" className="lp-sec"><div className="wrap"><h2>Our school</h2><SchoolBoard about={school.about} people={school.people} /></div></section>}
-      {execs?.length > 0 && <section id="executives" className={hasSchool ? 'lp-sec lp-alt' : 'lp-sec'}><div className="wrap"><h2>National executives</h2><Executives execs={execs} /></div></section>}
-
-      <section className="lp-join"><div className="wrap">
-        <h2>Are you a Lafrosa member?</h2>
-        <p>Create your account, join your set and be part of the conversation. Your set coordinator will confirm your membership.</p>
-        <button className="btn lp-light" onClick={onJoin}>Join the association</button>
-      </div></section>
-
-      <footer className="lp-foot"><div className="wrap">
-        <img src="/logo.png" alt="" width="40" height="40" style={{ borderRadius: '50%' }} />
-        <p><b>Lafrosa National</b><br />Lagos African Church Grammar School Old Students’ Association<br />Ifako-Agege, Lagos</p>
-      </div></footer>
+      </header>
+      <main>{body}</main>
+      <SiteFooter settings={settings} nav={nav} onSignIn={onSignIn} onJoin={onJoin} />
     </div>
   )
 }
