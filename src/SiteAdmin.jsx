@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import ContentManager from './ContentManager.jsx'
 import { toast } from './toast'
+import { uploadSitePhoto } from './avatar'
+import { photoUrl } from './SiteParts.jsx'
 
 const d = v => (v ? new Date(String(v).length === 10 ? v + 'T00:00:00' : v).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) : '')
 const NEWS = ['Association', 'School', 'Events']
@@ -32,6 +34,45 @@ function SettingsForm({ title, fields }) {
       ))}
       <button className="btn">Save</button> {msg && <span className="muted" role="status"> {msg}</span>}
     </form>
+  )
+}
+
+function ImageSetting({ settingKey, title, hint }) {
+  const [path, setPath] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+  useEffect(() => { supabase.from('site_settings').select('value').eq('key', settingKey).maybeSingle().then(({ data }) => setPath(data?.value || '')) }, [])
+  const put = value => supabase.from('site_settings').upsert({ key: settingKey, value, updated_at: new Date().toISOString() }, { onConflict: 'key' })
+  async function upload(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setBusy(true); setMsg('')
+    let np = null
+    try {
+      np = await uploadSitePhoto(file, 'site', 1800)
+      const { error } = await put(np)
+      if (error) throw error
+      if (path) await supabase.storage.from('site-media').remove([path])
+      setPath(np); toast('Picture saved')
+    } catch (err) { if (np) await supabase.storage.from('site-media').remove([np]); setMsg(err.message) }
+    setBusy(false)
+  }
+  async function clear() {
+    if (!window.confirm('Remove this picture?')) return
+    const { error } = await put('')
+    if (error) { setMsg(error.message); return }
+    if (path) await supabase.storage.from('site-media').remove([path])
+    setPath(''); toast('Picture removed')
+  }
+  return (
+    <div className="card fld">
+      <h3>{title}</h3><p className="muted">{hint}</p>
+      {path && <img className="thumb wide" src={photoUrl(path)} alt="" />}
+      <label className="btn ghost small" style={{ display: 'inline-block' }}>{busy ? 'Uploading…' : path ? 'Change picture' : 'Upload picture'}<input type="file" accept="image/*" hidden onChange={upload} disabled={busy} /></label>
+      {path && <> <button className="link" onClick={clear}>Remove</button></>}
+      {msg && <p className="msg err">{msg}</p>}
+    </div>
   )
 }
 
@@ -72,7 +113,9 @@ export default function SiteAdmin({ profile }) {
           { name: 'body', label: 'What happened', type: 'textarea' }, { name: 'sort_order', label: 'Order within the year', type: 'number', default: 1 }]}
         photo={{ column: 'photo_path', folder: 'history', max: 1200, label: 'Picture (optional)' }} />
 
-      <h2>Website text and contact details</h2>
+      <h2>Website pictures, text and contact details</h2>
+      <ImageSetting settingKey="hero_image" title="Home page banner picture" hint="A wide photo (a convention, the school, a big group) shown behind the headline on the home page." />
+      <ImageSetting settingKey="about_image" title="Mission picture" hint="A group photo shown beside “One family, every set” on the home page." />
       <SettingsForm title="About the association" fields={[{ key: 'about_text', label: 'Our mission (shown on the home and About pages)', area: true }]} />
       <SettingsForm title="Contact details" fields={[{ key: 'contact_email', label: 'Email address' }, { key: 'contact_phone', label: 'Phone number' }, { key: 'contact_address', label: 'Address', area: true }]} />
 

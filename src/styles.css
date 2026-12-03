@@ -347,3 +347,24 @@ main.wrap{max-width:1100px}
   .xrow.three,.xrow.four{grid-template-columns:repeat(2,minmax(0,1fr))}.xrow.one{grid-template-columns:minmax(0,260px)}
 }
 @media (max-width:520px){.footgrid{grid-template-columns:1fr}.pbanner.full{padding:36px 0}.pubbar{height:68px}.pubnav{top:68px}.pubbar .brand{font-size:1.05rem}.pubbar .brand img{width:40px;height:40px}}
+
+/* round-photo executives (hierarchy kept) */
+.xcard{display:flex;flex-direction:column;align-items:center;text-align:center}
+.xphoto{width:150px;height:150px;aspect-ratio:auto;border-radius:50%;border:4px solid var(--green);box-shadow:0 8px 20px rgba(0,0,0,.15);font-size:2.2rem}
+.xrow.one .xphoto{width:200px;height:200px;font-size:2.8rem}
+.xplate{background:none;color:var(--ink);box-shadow:none;margin:14px 0 0;padding:0}
+.xplate b{text-transform:none;letter-spacing:0;font:600 1.1rem Newsreader,Georgia,serif}.xplate span{display:block;color:var(--green);font-weight:600;font-size:.9rem;margin-top:2px}
+.xrow{margin-bottom:44px}
+/* depth: numbers band, split mission section, coloured icons, thumbnails */
+.statband{background:#0a3d2b;color:#fff;padding:34px 0}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:center}
+.statgrid b{display:block;font:600 2.8rem/1 Newsreader,Georgia,serif;color:#f0d98a}.statgrid span{color:#cfe3d8}
+.split{display:grid;grid-template-columns:1fr 1fr;align-items:center;margin-bottom:36px}.split.nosplit{grid-template-columns:1fr}
+.splitimg{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px}
+.splittext{background:var(--surface);padding:34px;margin-left:-50px;border:1px solid var(--line);border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.1);position:relative}
+.split.nosplit .splittext{margin:0;background:none;border:0;box-shadow:none;padding:0}.splittext h2{margin-top:0}
+.pillar{text-align:center}.picon{display:inline-grid;place-items:center;width:66px;height:66px;border-radius:50%;margin-bottom:12px;color:#fff}
+.picon svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pillar:nth-child(1) .picon{background:#0f5a3f}.pillar:nth-child(2) .picon{background:#b8891a}.pillar:nth-child(3) .picon{background:#1f6f8b}
+.thumb.wide{width:100%;max-width:420px;height:auto;aspect-ratio:16/9;margin:8px 0}
+@media (max-width:900px){.split{grid-template-columns:1fr}.splittext{margin:-44px 16px 0;padding:24px}.statgrid b{font-size:2.1rem}}
+@media (max-width:520px){.xphoto{width:116px;height:116px;font-size:1.8rem}.xrow.one .xphoto{width:160px;height:160px}}

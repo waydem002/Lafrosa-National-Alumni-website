@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react'
+import { supabase } from './supabase'
 import InstallButton from './InstallButton.jsx'
 import PageBanner from './PageBanner.jsx'
 import { TopBar, SiteFooter } from './PublicParts.jsx'
 import { CountdownBoxes, NewsBoard, EventsList, EventBody, Gallery, AlbumsView, ExecutivesBoard, Timeline, SchoolBoard,
-  useSiteContent, useEvents, useGallery, useAlbums, useMilestones, useSchool, useSettings } from './SiteParts.jsx'
+  useSiteContent, useEvents, useGallery, useAlbums, useMilestones, useSchool, useSettings, photoUrl } from './SiteParts.jsx'
 
 const DEFAULT_ABOUT = 'Lafrosa National is the old students’ association of Lagos African Church Grammar School. We bring every graduating set together to support one another and the school we all came from.'
+const ICONS = {
+  'Chat rooms': <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>,
+  'Open books': <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>,
+  'Verified members': <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="M9 12l2 2 4-4" /></svg>,
+}
 const PILLARS = [
   ['Chat rooms', 'A general room for every set, a private room for each set, and one-to-one chats with classmates.'],
   ['Open books', 'Reports from the executives on what the association has done and how its money was used.'],
@@ -34,6 +40,8 @@ export default function Landing({ onSignIn, onJoin }) {
   const milestones = useMilestones()
   const school = useSchool()
   const settings = useSettings()
+  const [sets, setSets] = useState([])
+  useEffect(() => { supabase.from('sets').select('start_year').then(({ data }) => setSets(data || [])) }, [])
   const hasSchool = !!school.about || school.people?.length > 0
   useEffect(() => { setMenu(false) }, [route])
 
@@ -41,7 +49,10 @@ export default function Landing({ onSignIn, onJoin }) {
   const next = events?.filter(e => (e.ends_on || e.starts_on) >= today).sort((a, b) => (a.starts_on < b.starts_on ? -1 : 1))[0]
   const nav = [['', 'Home'], ['about', 'About'], ['events', 'Events'], ['news', 'News'], ['gallery', 'Gallery'], ['executives', 'Executives'], ...(hasSchool ? [['school', 'Our school']] : []), ['contact', 'Contact']]
   const openEvent = e => { window.location.hash = '#/events/' + e.id }
-  const pillars = <div className="lp-cols">{PILLARS.map(([t, d]) => <div className="card" key={t}><h3>{t}</h3><p className="muted">{d}</p></div>)}</div>
+  const pillars = <div className="lp-cols">{PILLARS.map(([t, d]) => <div className="card pillar" key={t}><span className="picon">{ICONS[t]}</span><h3>{t}</h3><p className="muted">{d}</p></div>)}</div>
+  const upcomingCount = events ? events.filter(e => (e.ends_on || e.starts_on) >= today).length : 0
+  const years = sets.map(s => s.start_year).filter(Number.isFinite)
+  const since = years.length ? Math.min(...years) : 1973
 
   let body
   if (page === 'about') {
@@ -97,7 +108,7 @@ export default function Landing({ onSignIn, onJoin }) {
   } else {
     body = (
       <>
-        <section className="phero">
+        <section className="phero" style={settings.hero_image ? { backgroundImage: `linear-gradient(rgba(7,40,28,.8), rgba(7,40,28,.8)), url(${photoUrl(settings.hero_image)})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
           <div className="wrap">
             <img className="lp-logo" src="/logo.png" alt="Lafrosa National crest" width="104" height="104" />
             <p className="lp-kicker">Lagos African Church Grammar School, Ifako-Agege</p>
@@ -121,7 +132,18 @@ export default function Landing({ onSignIn, onJoin }) {
             </div>
           </div>
         )}
-        <section className="lp-sec"><div className="wrap"><h2>One family, every set</h2><p className="lp-lead prewrap">{settings.about_text || DEFAULT_ABOUT}</p>{pillars}</div></section>
+        <section className="statband"><div className="wrap statgrid">
+          <div><b>{sets.length || 51}</b><span>graduating sets</span></div>
+          <div><b>{since}</b><span>where our story begins</span></div>
+          <div><b>{upcomingCount}</b><span>upcoming event{upcomingCount === 1 ? '' : 's'}</span></div>
+        </div></section>
+        <section className="lp-sec"><div className="wrap">
+          <div className={'split' + (settings.about_image ? '' : ' nosplit')}>
+            {settings.about_image && <img className="splitimg" src={photoUrl(settings.about_image)} alt="" loading="lazy" />}
+            <div className="splittext"><h2>One family, every set</h2><p className="lp-lead prewrap">{settings.about_text || DEFAULT_ABOUT}</p><p><a className="btn small" href="#/about">Read our story</a></p></div>
+          </div>
+          {pillars}
+        </div></section>
         <section className="lp-sec lp-alt"><div className="wrap"><div className="sechead"><h2>Latest news</h2><a className="link" href="#/news">All news</a></div><NewsBoard news={news?.slice(0, 3) ?? null} compact /></div></section>
         <section className="lp-sec"><div className="wrap"><div className="sechead"><h2>Moments from our gatherings</h2><a className="link" href="#/gallery">Open the gallery</a></div><Gallery photos={photos} limit={4} /></div></section>
         {execs?.length > 0 && <section className="lp-sec lp-alt"><div className="wrap"><div className="sechead"><h2>National executives</h2><a className="link" href="#/executives">Meet the executives</a></div><ExecutivesBoard execs={execs.slice(0, 4)} /></div></section>}
