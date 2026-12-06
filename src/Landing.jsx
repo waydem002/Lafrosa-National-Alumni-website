@@ -29,7 +29,8 @@ function useRoute() {
   return r
 }
 
-export default function Landing({ onSignIn, onJoin }) {
+export default function Landing({ onSignIn, onJoin, me, memberBack }) {
+  const memberMode = !!memberBack
   const route = useRoute()
   const [page = '', id] = route.split('/')
   const [menu, setMenu] = useState(false)
@@ -70,7 +71,7 @@ export default function Landing({ onSignIn, onJoin }) {
         <PageBanner full title={ev ? ev.title : 'Event'} subtitle="Lafrosa National" />
         <section className="lp-sec"><div className="wrap">
           <p><a className="link" href="#/events">← All events</a></p>
-          {events === null ? <p className="muted pulse">Loading…</p> : ev ? <EventBody event={ev} me={null} onSignIn={onSignIn} hideTitle /> : <p className="muted">That event could not be found.</p>}
+          {events === null ? <p className="muted pulse">Loading…</p> : ev ? <EventBody event={ev} me={me || null} onSignIn={onSignIn} hideTitle /> : <p className="muted">That event could not be found.</p>}
         </div></section>
       </>
     ) : (
@@ -100,7 +101,7 @@ export default function Landing({ onSignIn, onJoin }) {
                 {settings.contact_address && <div><dt>Address</dt><dd className="prewrap">{settings.contact_address}</dd></div>}
               </dl>
             ) : <p className="muted">Contact details will be added here soon. Members can reach the executives through the chat rooms once they have joined.</p>}
-            <p><button className="btn" onClick={onJoin}>Join the association</button> <button className="btn ghost" onClick={onSignIn}>Member sign in</button></p>
+            {!memberMode && <p><button className="btn" onClick={onJoin}>Join the association</button> <button className="btn ghost" onClick={onSignIn}>Member sign in</button></p>}
           </div>
         </div></section>
       </>
@@ -115,7 +116,7 @@ export default function Landing({ onSignIn, onJoin }) {
             <h1>Once a Lafrosa, always a Lafrosa</h1>
             <p className="lp-motto">Knowledge is best with God.</p>
             <p className="heroline">One family of old students, from every set, with one home online. Catch up with classmates, follow what the association is doing, and read how its money is used.</p>
-            <p className="lp-cta"><button className="btn lp-light" onClick={onJoin}>Join the association</button> <button className="btn ghost lp-ghost" onClick={onSignIn}>Member sign in</button> <InstallButton className="btn ghost lp-ghost" /></p>
+            <p className="lp-cta">{memberMode ? <button className="btn lp-light" onClick={memberBack}>Back to my account</button> : <><button className="btn lp-light" onClick={onJoin}>Join the association</button> <button className="btn ghost lp-ghost" onClick={onSignIn}>Member sign in</button> <InstallButton className="btn ghost lp-ghost" /></>}</p>
           </div>
         </section>
         {next && (
@@ -126,7 +127,7 @@ export default function Landing({ onSignIn, onJoin }) {
               <div className="evtext">
                 <h3>{next.title}</h3>
                 <p>{next.venue}</p>
-                <p className="evbtns"><a className="btn lp-light small" href={'#/events/' + next.id}>View event</a> <button className="btn ghost lp-ghost small" onClick={onJoin}>Join with us</button></p>
+                <p className="evbtns"><a className="btn lp-light small" href={'#/events/' + next.id}>View event</a> {!memberMode && <button className="btn ghost lp-ghost small" onClick={onJoin}>Join with us</button>}</p>
               </div>
               <CountdownBoxes date={next.starts_on} />
             </div>
@@ -147,7 +148,7 @@ export default function Landing({ onSignIn, onJoin }) {
         <section className="lp-sec lp-alt"><div className="wrap"><div className="sechead"><h2>Latest news</h2><a className="link" href="#/news">All news</a></div><NewsBoard news={news?.slice(0, 3) ?? null} compact /></div></section>
         <section className="lp-sec"><div className="wrap"><div className="sechead"><h2>Moments from our gatherings</h2><a className="link" href="#/gallery">Open the gallery</a></div><Gallery photos={photos} limit={4} /></div></section>
         {execs?.length > 0 && <section className="lp-sec lp-alt"><div className="wrap"><div className="sechead"><h2>National executives</h2><a className="link" href="#/executives">Meet the executives</a></div><ExecutivesBoard execs={execs.slice(0, 4)} /></div></section>}
-        <section className="lp-join"><div className="wrap"><h2>Are you a Lafrosa member?</h2><p>Create your account, join your set and be part of the conversation. Your set coordinator will confirm your membership.</p><button className="btn lp-light" onClick={onJoin}>Join the association</button></div></section>
+        {!memberMode && <section className="lp-join"><div className="wrap"><h2>Are you a Lafrosa member?</h2><p>Create your account, join your set and be part of the conversation. Your set coordinator will confirm your membership.</p><button className="btn lp-light" onClick={onJoin}>Join the association</button></div></section>}
       </>
     )
   }
@@ -161,13 +162,12 @@ export default function Landing({ onSignIn, onJoin }) {
           <nav className={'pubnav' + (menu ? ' open' : '')} aria-label="Main">
             {nav.map(([k, l]) => <a key={k} href={'#/' + k} aria-current={page === k ? 'page' : undefined}>{l}</a>)}
           </nav>
-          <button className="btn ghost small hide-m" onClick={onSignIn}>Sign in</button>
-          <button className="btn small" onClick={onJoin}>Join</button>
+          {memberMode ? <button className="btn small" onClick={memberBack}>My account</button> : <><button className="btn ghost small hide-m" onClick={onSignIn}>Sign in</button><button className="btn small" onClick={onJoin}>Join</button></>}
           <button className="btn ghost small menubtn" onClick={() => setMenu(m => !m)} aria-expanded={menu} aria-label="Menu">Menu</button>
         </div>
       </header>
       <main>{body}</main>
-      <SiteFooter settings={settings} nav={nav} onSignIn={onSignIn} onJoin={onJoin} />
+      <SiteFooter settings={settings} nav={nav} onSignIn={onSignIn} onJoin={onJoin} memberMode={memberMode} />
     </div>
   )
 }

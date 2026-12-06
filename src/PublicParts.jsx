@@ -8,7 +8,7 @@ export function TopBar({ settings }) {
   )
 }
 
-export function SiteFooter({ settings, nav, onSignIn, onJoin }) {
+export function SiteFooter({ settings, nav, onSignIn, onJoin, memberMode }) {
   return (
     <footer className="pubfoot">
       <div className="wrap footgrid">
@@ -32,11 +32,13 @@ export function SiteFooter({ settings, nav, onSignIn, onJoin }) {
           <h4>Quick links</h4>
           {nav.map(([k, l]) => <a key={k} href={'#/' + k}>{l}</a>)}
         </div>
-        <div>
-          <h4>Members</h4>
-          <a href="#/" onClick={e => { e.preventDefault(); onSignIn() }}>Sign in</a>
-          <a href="#/" onClick={e => { e.preventDefault(); onJoin() }}>Join the association</a>
-        </div>
+        {!memberMode && (
+          <div>
+            <h4>Members</h4>
+            <a href="#/" onClick={e => { e.preventDefault(); onSignIn() }}>Sign in</a>
+            <a href="#/" onClick={e => { e.preventDefault(); onJoin() }}>Join the association</a>
+          </div>
+        )}
       </div>
       <div className="footbar"><div className="wrap">© {new Date().getFullYear()} Lafrosa National. Once a Lafrosa, always a Lafrosa.</div></div>
     </footer>

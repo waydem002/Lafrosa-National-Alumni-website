@@ -368,3 +368,18 @@ main.wrap{max-width:1100px}
 .thumb.wide{width:100%;max-width:420px;height:auto;aspect-ratio:16/9;margin:8px 0}
 @media (max-width:900px){.split{grid-template-columns:1fr}.splittext{margin:-44px 16px 0;padding:24px}.statgrid b{font-size:2.1rem}}
 @media (max-width:520px){.xphoto{width:116px;height:116px;font-size:1.8rem}.xrow.one .xphoto{width:160px;height:160px}}
+
+/* member Home dashboard */
+.mh-foryou{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:28px}
+.feedcard{padding:0;overflow:hidden}.feedgroup{padding:16px 18px;border-bottom:1px solid var(--line)}.feedgroup:last-child{border-bottom:0}
+.feedhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.feeditem{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;padding:9px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}
+.feedhead+.feeditem{border-top:0}.feeditem:hover span{text-decoration:underline}.feeditem small{color:var(--muted);font-size:.85rem}
+.feedgroup>p{margin:6px 0 0}
+.quick{display:flex;gap:10px;flex-wrap:wrap}
+.nextev{background:var(--hero);color:#fff}.nextev h3{color:#fff;margin:6px 0 4px}.nextev p{margin:0;color:#cfe3d8}.nextev .qlabel{color:#cfe3d8}
+.nextev .cdbox{margin-top:12px}.nextev .cdbox div{background:rgba(255,255,255,.14)}
+.mates{display:flex;gap:6px;margin-top:8px}
+.pubnote{text-align:center;margin:36px 0 8px}
+@media (max-width:820px){.mh-foryou{grid-template-columns:1fr 1fr;gap:10px}.mh-foryou .qcard{padding:14px}}
+@media (max-width:820px){.mh-side{scroll-padding-left:16px;scroll-padding-right:16px}}

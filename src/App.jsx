@@ -40,6 +40,7 @@ export default function App() {
   const [hasExecs, setHasExecs] = useState(false)
   const [hasSchool, setHasSchool] = useState(false)
   const [recovery, setRecovery] = useState(false)
+  const [showPublic, setShowPublic] = useState(false)
   const [offline, setOffline] = useState(!navigator.onLine)
 
   const me = profile?.status === 'approved' ? profile : null
@@ -87,6 +88,7 @@ export default function App() {
     ...(['admin', 'executive'].includes(me.role) ? [['site', 'Website']] : []), ...(STAFF.includes(me.role) ? [['review', 'Approve members'], ['moderation', 'Moderation']] : [])] : []
 
   if (recovery && session) return <ResetPassword onDone={() => setRecovery(false)} />
+  if (showPublic && me) return <Landing me={me} memberBack={() => { setShowPublic(false); window.scrollTo(0, 0) }} onSignIn={() => setShowPublic(false)} onJoin={() => setShowPublic(false)} />
   if (session === null && page === 'landing') return <Landing onSignIn={() => goAuth('signin')} onJoin={() => goAuth('signup')} />
 
   return (
@@ -134,8 +136,8 @@ export default function App() {
               {STAFF.includes(me.role) && <button aria-pressed={tab === 'moderation'} onClick={() => setTab('moderation')}>Moderation</button>}
             </nav>
             {tab === 'home' && (
-              <MemberHome me={me} onNavigate={setTab} blocks={blocks} onProfileChanged={loadProfile}
-                unread={Object.values(dm.unread).reduce((a, b) => a + b, 0)} onlineCount={online.length} />
+              <MemberHome me={me} onNavigate={setTab} blocks={blocks} onProfileChanged={loadProfile} unread={unreadTotal} onlineIds={onlineIds}
+                onOpenSet={() => { setView({ kind: 'set' }); setTab('chat') }} onOpenPublic={() => { window.location.hash = '#/'; setShowPublic(true) }} />
             )}
             {tab === 'chat' && <ChatPage me={me} online={online} onlineIds={onlineIds} dm={dm} view={view} setView={setView} blocks={blocks} onReport={setReportTarget} />}
             {tab === 'profile' && <ProfilePage me={me} email={session?.user?.email} blocks={blocks} onChanged={loadProfile} onSignOut={signOut} />}
